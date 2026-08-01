@@ -138,3 +138,43 @@ can be validated and enabled.
 - Model metadata drives every control's label and range — never hardcode UI ranges.
 - Flat data files as source of truth (matches the user's flat-file habit).
 - Test the `model` layer with assertions that known models/params/ranges resolve correctly.
+
+## Process (agile + GitHub tracker)
+
+This project follows Kaylea's agile + GitHub-tracker process — full method in
+`C:\Users\Kaylie\.claude\PROCESS-PLAYBOOK.md`; adoption recorded in
+[docs/DECISIONS.md](docs/DECISIONS.md) (DR-001).
+
+- **The tracker is the queue.** GitHub issues + milestones hold all work-in-flight
+  (`gh issue list`; what waits on Kaylea: `gh issue list --label needs-human-test`).
+  Milestones map to the ROADMAP phases. Reviewer findings that outlive a PR, standing
+  obligations, and Kaylea's design inputs all become issues. Commits close them with
+  `Fixes #N`. Records: [docs/STATUS.md](docs/STATUS.md) (slim pointer),
+  [docs/DECISIONS.md](docs/DECISIONS.md) (a record per deviation).
+- **Gate before every PR:** `.venv\Scripts\python scripts\gate.py` (compile + tests; ruff
+  if present). Grow it when a defect class recurs.
+- **Branch-plus-PR** once feature work resumes. GitHub refuses formal review states on
+  same-account PRs, so verdicts are labels: **`review:code-approved` + `review:a11y-approved`
+  are the merge gate**; `review:changes-requested` is informational. Reviewers verify by
+  running, not reading; NVDA claims are hypotheses closed only by Kaylea's test.
+- **Human checkpoints:** never claim something "works with NVDA" — enumerate exactly what
+  Kaylea should verify; her recorded results outrank any agent's reasoning.
+
+### Team roles & commit trailers (this project's domain: pedal RE + accessible editor)
+
+One agent per working tree; concurrency uses isolated `git worktree`; never two full test
+gates at once. Commits are authored as **Kaylea**; each agent ends its commit message with
+its trailer:
+
+- **Builder** — implementation across model/UI/device layers.
+  `Co-Authored-By: Claude <model> (FreedomHawk Builder) <noreply@anthropic.com>`
+- **Protocol/RE** — the wire format, Ghidra/native work, byte-level encoders.
+  `Co-Authored-By: Claude <model> (FreedomHawk Protocol) <noreply@anthropic.com>`
+- **Accessibility Reviewer** (veto) — NVDA correctness, native-control rules.
+  `Co-Authored-By: Claude <model> (FreedomHawk Accessibility Reviewer) <noreply@anthropic.com>`
+- **Code Reviewer** (veto) — correctness, tests, protocol safety (transmit stays gated).
+  `Co-Authored-By: Claude <model> (FreedomHawk Code Reviewer) <noreply@anthropic.com>`
+
+Detailed role definitions live in `.claude/agents/` as they are added. Always keep the
+standing "Co-Authored-By: Claude Opus 4.8" attribution trailer as well (see the global
+`~/.claude/CLAUDE.md`).
